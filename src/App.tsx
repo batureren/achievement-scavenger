@@ -38,6 +38,7 @@ import {
 } from "./utils";
 import deepEqual from "fast-deep-equal";
 const EMPTY_LOCAL_EDIT = {};
+const PR_NOTICE_SECONDS = 20;
 
 function App() {
   const [appState, setAppState] = useState<"LOADING" | "SETUP" | "WAITING" | "PLAYING">("LOADING");
@@ -224,6 +225,11 @@ function App() {
   const [linkUrl, setLinkUrl] = useState("");
 
   const [newChapterInput, setNewChapterInput] = useState("");
+  const [editingChapterIndex, setEditingChapterIndex] = useState<number | null>(null);
+  const [editingChapterValue, setEditingChapterValue] = useState("");
+  const [dbFileExists, setDbFileExists] = useState<Record<string, boolean>>({});
+  const [prNotice, setPrNotice] = useState<{ mode: "edit" | "new"; url: string } | null>(null);
+  const [prNoticeSeconds, setPrNoticeSeconds] = useState(5);
   const [allLocalChapters, setAllLocalChapters] = useState<Record<string, string[]>>({});
 
   const [trackedData, setTrackedData] = useState<Record<string, string[]>>({});
@@ -1876,6 +1882,80 @@ function App() {
   };
 
   const handleRemoveChapter = (index: number) => { const newChapters = [...currentGameChapters]; newChapters.splice(index, 1); saveGameChapters(newChapters); };
+  const startRenameChapter = (index: number) => {
+    setEditingChapterIndex(index);
+    setEditingChapterValue(currentGameChapters[index] || "");
+  };
+
+  const cancelRenameChapter = () => {
+    setEditingChapterIndex(null);
+    setEditingChapterValue("");
+  };
+
+  const commitRenameChapter = () => {
+    if (editingChapterIndex === null) return;
+    const index = editingChapterIndex;
+    const oldName = currentGameChapters[index];
+    const newName = editingChapterValue.trim();
+    cancelRenameChapter();
+    if (!oldName || !newName || newName === oldName) return;
+    if (currentGameChapters.some((c, i) => i !== index && c === newName)) {
+      toast.error(t("toast.chapter_exists", "A chapter with that name already exists."));
+      return;
+    }
+
+    const newChapters = [...currentGameChapters];
+    newChapters[index] = newName;
+    saveGameChapters(newChapters);
+
+    let nextAllEdits = allLocalEditsRef.current;
+    for (const appId of getGroupAppIds(selectedAppId)) {
+      const list = appId === selectedAppId ? achievements : (achievementsCacheRef.current[appId] || []);
+      const affected = list.filter(a => (a.chapter || "").trim() === oldName).map(a => a.apiname);
+      if (affected.length === 0) continue;
+
+      const gameEdits = { ...(nextAllEdits[appId] || {}) };
+      for (const apiname of affected) {
+        gameEdits[apiname] = { ...(gameEdits[apiname] || {}), chapter: newName };
+      }
+      nextAllEdits = { ...nextAllEdits, [appId]: gameEdits };
+      invoke("save_game_edits", { appId, data: JSON.stringify(gameEdits) }).catch(console.error);
+
+      const rename = (a: MergedAchievement) => affected.includes(a.apiname) ? { ...a, chapter: newName } : a;
+      if (appId === selectedAppId) {
+        setAchievements(prev => prev.map(rename));
+      } else {
+        achievementsCacheRef.current[appId] = (achievementsCacheRef.current[appId] || []).map(rename);
+      }
+    }
+    allLocalEditsRef.current = nextAllEdits;
+    setAllLocalEdits(nextAllEdits);
+    setGroupFetchTick(tick => tick + 1);
+
+    setAllChecklists(prev => {
+      const gameData = prev[selectedAppId];
+      if (!gameData) return prev;
+      let changed = false;
+      const collections = gameData.collections.map(col => ({
+        ...col,
+        checklists: col.checklists.map(list => ({
+          ...list,
+          items: list.items.map(item => {
+            if ((item.chapter || "").trim() !== oldName) return item;
+            changed = true;
+            return { ...item, chapter: newName };
+          })
+        }))
+      }));
+      if (!changed) return prev;
+      const updated = { ...prev, [selectedAppId]: { ...gameData, collections } };
+      invoke("save_game_checklists", { appId: selectedAppId, data: JSON.stringify(updated[selectedAppId]) }).catch(console.error);
+      return updated;
+    });
+
+    if (selectedChapter === oldName) setSelectedChapter(newName);
+  };
+
   const handleMoveChapter = (index: number, direction: number) => {
     if (index + direction < 0 || index + direction >= currentGameChapters.length) return;
     const newChapters = [...currentGameChapters];
@@ -2050,6 +2130,20 @@ function App() {
     } catch (e) { if (e !== "Cancelled by user") toast.error(`Failed to save: ${e}`); }
   };
 
+  const checkDbFileExists = async (targetAppId: string, force = false): Promise<boolean | null> => {
+    if (!targetAppId) return null;
+    if (!force && targetAppId in dbFileExists) return dbFileExists[targetAppId];
+    try {
+      const res = await fetch(`${GITHUB_DB_BASE_URL}/${targetAppId}.json?t=${Date.now()}`, { cache: "no-store" });
+      if (res.ok || res.status === 404) {
+        const exists = res.ok;
+        setDbFileExists(prev => ({ ...prev, [targetAppId]: exists }));
+        return exists;
+      }
+    } catch {}
+    return null;
+  };
+
   const handleCreatePR = async (targetAppId: string) => {
     try {
       const jsonString = generateUnifiedExportJSON(targetAppId, { includeChecklists: false }) + "\n";
@@ -2058,20 +2152,49 @@ function App() {
 
       await new Promise(resolve => setTimeout(resolve, 200));
 
-      const checkUrl = `https://api.github.com/repos/batureren/achievement-scavenger-database/contents/games/${targetAppId}.json`;
-      const res = await fetch(checkUrl);
-      const fileExists = res.ok;
+      const fileExists = (await checkDbFileExists(targetAppId, true)) ?? dbFileExists[targetAppId] ?? false;
 
       const targetUrl = fileExists
         ? `https://github.com/batureren/achievement-scavenger-database/edit/main/games/${targetAppId}.json`
         : `https://github.com/batureren/achievement-scavenger-database/new/main/games?filename=${targetAppId}.json`;
 
-      await open(targetUrl);
-      toast.success("Data copied to clipboard! Paste it on GitHub.", { duration: 5000 });
+      setPrNoticeSeconds(PR_NOTICE_SECONDS);
+      setPrNotice({ mode: fileExists ? "edit" : "new", url: targetUrl });
     } catch (err) {
       toast.error(`Failed to copy to clipboard: ${err}`);
     }
   };
+
+  const openPrNoticeUrl = () => {
+    if (!prNotice) return;
+    const url = prNotice.url;
+    setPrNotice(null);
+    open(url).catch(err => toast.error(`${err}`));
+  };
+
+  useEffect(() => {
+    if (!prNotice) return;
+    if (prNoticeSeconds <= 0) { openPrNoticeUrl(); return; }
+    const timer = window.setTimeout(() => setPrNoticeSeconds(sec => sec - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [prNotice, prNoticeSeconds]);
+
+  useEffect(() => {
+    if (!prNotice) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPrNotice(null);
+      if (e.key === "Enter") openPrNoticeUrl();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [prNotice]);
+
+  const prTargetAppId = selectedSetFilter === "ALL" ? selectedAppId : selectedSetFilter;
+  const prTargetHasDb = !!prTargetAppId && dbFileExists[prTargetAppId] === true;
+
+  useEffect(() => {
+    if (prTargetAppId) checkDbFileExists(prTargetAppId);
+  }, [prTargetAppId, hasCommunityDb]);
 
   const currentGameTracked = useMemo(() => Array.isArray(trackedData[selectedAppId]) ? trackedData[selectedAppId] : [], [trackedData, selectedAppId]);
 
@@ -2952,7 +3075,23 @@ function App() {
                             {currentGameChapters.map((chap, i) => (
                               <div key={i} style={{ display: "flex", alignItems: "center", gap: "6px", background: "rgba(255,255,255,0.03)", padding: "4px 8px", borderRadius: "4px", border: "1px solid var(--border-color)" }}>
                                 <span style={{ color: "var(--accent-green)", fontWeight: "bold", fontSize: "0.8rem", width: "20px" }}>{i + 1}.</span>
-                                <span style={{ flex: 1, fontSize: "0.85rem" }}>{chap}</span>
+                                {editingChapterIndex === i ? (
+                                  <input
+                                    autoFocus
+                                    className="edit-input"
+                                    style={{ flex: 1, padding: "2px 6px", fontSize: "0.85rem" }}
+                                    value={editingChapterValue}
+                                    onChange={e => setEditingChapterValue(e.target.value)}
+                                    onBlur={commitRenameChapter}
+                                    onKeyDown={e => {
+                                      if (e.key === "Enter") { e.preventDefault(); commitRenameChapter(); }
+                                      if (e.key === "Escape") { e.preventDefault(); cancelRenameChapter(); }
+                                    }}
+                                  />
+                                ) : (
+                                  <span style={{ flex: 1, fontSize: "0.85rem", cursor: "text" }} onDoubleClick={() => startRenameChapter(i)} title={t("chap.rename_hint", "Double-click to rename")}>{chap}</span>
+                                )}
+                                <button className="btn-remove-link" onClick={() => startRenameChapter(i)} title={t("chap.rename", "Rename chapter")} disabled={editingChapterIndex === i}>✎</button>
                                 <button className="btn-remove-link" onClick={() => handleMoveChapter(i, -1)} disabled={i === 0}>↑</button>
                                 <button className="btn-remove-link" onClick={() => handleMoveChapter(i, 1)} disabled={i === currentGameChapters.length - 1}>↓</button>
                                 <button className="btn-remove-link" onClick={() => handleRemoveChapter(i)} style={{ marginLeft: "4px" }}>✕</button>
@@ -3132,12 +3271,12 @@ function App() {
       </button>
 
       <button
-        onClick={() => handleCreatePR(selectedSetFilter === "ALL" ? selectedAppId : selectedSetFilter)}
+        onClick={() => handleCreatePR(prTargetAppId)}
         className="btn-small btn-small-success"
         style={{ display: "flex", alignItems: "center", gap: "6px", padding: "6px 12px", height: "36px" }}
-        title="Create PR for current game database"
+        title={prTargetHasDb ? t("btn.edit_pr_tooltip", "Propose changes to this game's existing database") : t("btn.pr_tooltip", "Create a database for this game")}
       >
-        <GitHubIcon size={12}/> {t("btn.pr", "Create PR")}
+        <GitHubIcon size={12}/> {prTargetHasDb ? t("btn.edit_pr", "Edit PR") : t("btn.pr", "Create PR")}
       </button>
 
       {steamGroupFilterOptions.length > 1 && (
@@ -3363,6 +3502,45 @@ function App() {
 
             <div className="confirm-dialog-actions" style={{ justifyContent: "center" }}>
               <button className="confirm-dialog-btn cancel" onClick={() => setIsCompanionModalOpen(false)}>{t("companion.close")}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {prNotice && (
+        <div className="pr-notice-overlay" role="dialog" aria-modal="true">
+          <div className="pr-notice">
+            <div className="pr-notice-icon">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+            </div>
+            <h2 className="pr-notice-title">{t("pr.notice_title", "Copied to clipboard!")}</h2>
+            <p className="pr-notice-sub">
+              {prNotice.mode === "edit"
+                ? t("pr.notice_sub_edit", "This game already has a database. GitHub will open its edit page:")
+                : t("pr.notice_sub_new", "This game has no database yet. GitHub will open a new file page:")}
+            </p>
+            <ol className="pr-notice-steps">
+              {prNotice.mode === "edit" ? (
+                <>
+                  <li>{t("pr.step_edit_select", "Click inside the editor and select everything with Ctrl+A.")}</li>
+                  <li>{t("pr.step_edit_paste", "Paste your data over it with Ctrl+V.")}</li>
+                </>
+              ) : (
+                <li>{t("pr.step_new_paste", "Click inside the empty editor and paste your data with Ctrl+V.")}</li>
+              )}
+              <li>{t("pr.step_commit", "Click \"Commit changes...\", then \"Propose changes\".")}</li>
+              <li>{t("pr.step_pr", "On the next page, click \"Create pull request\".")}</li>
+            </ol>
+            <p className="pr-notice-signin">{t("pr.step_signin", "You need to be signed in to GitHub.")}</p>
+            <div className="pr-notice-progress">
+              <div key={prNotice.url} className="pr-notice-progress-fill" style={{ animationDuration: `${PR_NOTICE_SECONDS}s` }} />
+            </div>
+            <p className="pr-notice-countdown">{t("pr.opening_in", { count: prNoticeSeconds, defaultValue: "Opening GitHub in {count}..." })}</p>
+            <div className="pr-notice-actions">
+              <button className="btn-small" onClick={() => setPrNotice(null)}>{t("pr.cancel", "Cancel")}</button>
+              <button className="btn-small btn-small-success" onClick={openPrNoticeUrl}>
+                <GitHubIcon size={12}/> {t("pr.open_now", "Open GitHub now")}
+              </button>
             </div>
           </div>
         </div>
