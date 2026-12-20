@@ -5879,3 +5879,23 @@ video.cl-item-img {
   color: var(--accent-yellow);
   border-color: color-mix(in srgb, var(--accent-yellow) 45%, transparent);
 }
+
+.chain-badge--voids {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.chain-badge--voids-done {
+  color: var(--accent-green);
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.08);
+}
+
+.achievement-card.is-voided-card {
+  opacity: 0.6;
+}
+
+.achievement-card.is-voided-card:hover {
+  opacity: 0.9;
+}

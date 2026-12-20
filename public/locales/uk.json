@@ -480,5 +480,18 @@
     "guide.export_pr_tooltip": "Експорт та Створення PR",
     "guide.edit_info_tooltip": "Редагувати інфо посібника",
     "guide.delete_guide_tooltip": "Видалити посібник",
-    "guide.default_new_name": "Новий посібник"
+    "guide.default_new_name": "Новий посібник",
+    "lib.has_db": "Є база спільноти",
+    "lib.has_db_tooltip": "Показувати лише ігри з базою даних спільноти",
+    "lib.outdated_db": "Застаріла база",
+    "lib.outdated_db_tooltip": "Бази спільноти з меншою кількістю досягнень, ніж зараз показує платформа",
+    "lib.db_badge": "БД",
+    "lib.db_badge_outdated": "БД застаріла",
+    "lib.db_counts": "БД {db} / API {api}",
+    "lib.db_checking": "перевірка…",
+    "ach.voids_edit_label": "Анулює (робить їх недосяжними)",
+    "ach.voids_label": "Анулює:",
+    "ach.voids_tooltip": "Отримання цього робить ці недосяжними в тому ж проходженні",
+    "ach.voided_by_label": "Анульовано:",
+    "ach.voided_by_tooltip": "Отримання будь-якого з них робить це недосяжним у тому ж проходженні"
 }

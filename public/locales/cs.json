@@ -480,5 +480,18 @@
     "guide.export_pr_tooltip": "Exportovat a vytvořit PR",
     "guide.edit_info_tooltip": "Upravit info průvodce",
     "guide.delete_guide_tooltip": "Smazat průvodce",
-    "guide.default_new_name": "Nový průvodce"
+    "guide.default_new_name": "Nový průvodce",
+    "lib.has_db": "S databází komunity",
+    "lib.has_db_tooltip": "Zobrazit jen hry s databází komunity",
+    "lib.outdated_db": "Zastaralá DB",
+    "lib.outdated_db_tooltip": "Databáze komunity s menším počtem úspěchů, než aktuálně uvádí platforma",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB zastaralá",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "kontroluji…",
+    "ach.voids_edit_label": "Ruší (znemožní je)",
+    "ach.voids_label": "Ruší:",
+    "ach.voids_tooltip": "Získání tohoto znemožní tyto ve stejném hraní",
+    "ach.voided_by_label": "Zrušeno čím:",
+    "ach.voided_by_tooltip": "Získání kteréhokoli z nich znemožní tento ve stejném hraní"
 }

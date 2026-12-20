@@ -475,5 +475,18 @@
     "guide.export_pr_tooltip": "Export & Create PR",
     "guide.edit_info_tooltip": "Edit Guide Info",
     "guide.delete_guide_tooltip": "Delete Guide",
-    "guide.default_new_name": "New Guide"
+    "guide.default_new_name": "New Guide",
+    "lib.has_db": "Has Community DB",
+    "lib.has_db_tooltip": "Only show games that have a community database",
+    "lib.outdated_db": "Outdated DB",
+    "lib.outdated_db_tooltip": "Community databases with fewer achievements than the platform currently reports",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB outdated",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "checking…",
+    "ach.voids_edit_label": "Voids (makes these unobtainable)",
+    "ach.voids_label": "Voids:",
+    "ach.voids_tooltip": "Earning this makes these unobtainable in the same playthrough",
+    "ach.voided_by_label": "Voided by:",
+    "ach.voided_by_tooltip": "Earning any of these makes this one unobtainable in the same playthrough"
 }

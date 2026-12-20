@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "Dışa Aktar & PR Oluştur",
     "guide.edit_info_tooltip": "Rehber Bilgilerini Düzenle",
     "guide.delete_guide_tooltip": "Rehberi Sil",
-    "guide.default_new_name": "Yeni Rehber"
+    "guide.default_new_name": "Yeni Rehber",
+    "lib.has_db": "Topluluk DB'si Var",
+    "lib.has_db_tooltip": "Yalnızca topluluk veritabanı olan oyunları göster",
+    "lib.outdated_db": "Eski DB",
+    "lib.outdated_db_tooltip": "Platformun şu an bildirdiğinden daha az başarım içeren topluluk veritabanları",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB eski",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "kontrol ediliyor…",
+    "ach.voids_edit_label": "Geçersiz kılar (bunları alınamaz yapar)",
+    "ach.voids_label": "Geçersiz kılar:",
+    "ach.voids_tooltip": "Bunu kazanmak, aynı oynanışta bunları alınamaz yapar",
+    "ach.voided_by_label": "Geçersiz kılan:",
+    "ach.voided_by_tooltip": "Bunlardan herhangi birini kazanmak, aynı oynanışta bunu alınamaz yapar"
 }

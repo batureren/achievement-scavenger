@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "匯出並建立 PR",
     "guide.edit_info_tooltip": "編輯指南資訊",
     "guide.delete_guide_tooltip": "刪除指南",
-    "guide.default_new_name": "新指南"
+    "guide.default_new_name": "新指南",
+    "lib.has_db": "有社群資料庫",
+    "lib.has_db_tooltip": "僅顯示有社群資料庫的遊戲",
+    "lib.outdated_db": "資料庫過時",
+    "lib.outdated_db_tooltip": "社群資料庫中的成就數少於平台目前回報的數量",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB 過時",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "檢查中…",
+    "ach.voids_edit_label": "互斥作廢（使這些無法取得）",
+    "ach.voids_label": "作廢：",
+    "ach.voids_tooltip": "取得此成就會使這些在同一輪遊戲中無法取得",
+    "ach.voided_by_label": "被作廢於：",
+    "ach.voided_by_tooltip": "取得其中任一個會使此成就在同一輪遊戲中無法取得"
 }

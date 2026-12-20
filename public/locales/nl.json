@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "Exporteren & PR Aanmaken",
     "guide.edit_info_tooltip": "Gids Info Bewerken",
     "guide.delete_guide_tooltip": "Gids Verwijderen",
-    "guide.default_new_name": "Nieuwe Gids"
+    "guide.default_new_name": "Nieuwe Gids",
+    "lib.has_db": "Met community-DB",
+    "lib.has_db_tooltip": "Alleen games met een community-database tonen",
+    "lib.outdated_db": "Verouderde DB",
+    "lib.outdated_db_tooltip": "Community-databases met minder prestaties dan het platform momenteel meldt",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB verouderd",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "controleren…",
+    "ach.voids_edit_label": "Sluit uit (maakt deze onhaalbaar)",
+    "ach.voids_label": "Sluit uit:",
+    "ach.voids_tooltip": "Deze behalen maakt deze onhaalbaar in dezelfde playthrough",
+    "ach.voided_by_label": "Uitgesloten door:",
+    "ach.voided_by_tooltip": "Een van deze behalen maakt deze onhaalbaar in dezelfde playthrough"
 }

@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "导出并创建 PR",
     "guide.edit_info_tooltip": "编辑指南信息",
     "guide.delete_guide_tooltip": "删除指南",
-    "guide.default_new_name": "新指南"
+    "guide.default_new_name": "新指南",
+    "lib.has_db": "有社区数据库",
+    "lib.has_db_tooltip": "仅显示有社区数据库的游戏",
+    "lib.outdated_db": "数据库过时",
+    "lib.outdated_db_tooltip": "社区数据库中的成就数少于平台当前报告的数量",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB 过时",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "检查中…",
+    "ach.voids_edit_label": "互斥作废（使这些无法获得）",
+    "ach.voids_label": "作废：",
+    "ach.voids_tooltip": "获得此成就会使这些在同一周目中无法获得",
+    "ach.voided_by_label": "被作废于：",
+    "ach.voided_by_tooltip": "获得其中任意一个会使此成就在同一周目中无法获得"
 }

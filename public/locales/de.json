@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "Exportieren & PR erstellen",
     "guide.edit_info_tooltip": "Leitfaden-Info bearbeiten",
     "guide.delete_guide_tooltip": "Leitfaden löschen",
-    "guide.default_new_name": "Neuer Leitfaden"
+    "guide.default_new_name": "Neuer Leitfaden",
+    "lib.has_db": "Mit Community-DB",
+    "lib.has_db_tooltip": "Nur Spiele mit Community-Datenbank anzeigen",
+    "lib.outdated_db": "Veraltete DB",
+    "lib.outdated_db_tooltip": "Community-Datenbanken mit weniger Erfolgen, als die Plattform aktuell meldet",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB veraltet",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "wird geprüft…",
+    "ach.voids_edit_label": "Schließt aus (macht diese unerreichbar)",
+    "ach.voids_label": "Schließt aus:",
+    "ach.voids_tooltip": "Dieser Erfolg macht die folgenden im selben Durchgang unerreichbar",
+    "ach.voided_by_label": "Ausgeschlossen durch:",
+    "ach.voided_by_tooltip": "Jeder dieser Erfolge macht diesen im selben Durchgang unerreichbar"
 }

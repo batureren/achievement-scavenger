@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "Exporter & Créer un PR",
     "guide.edit_info_tooltip": "Modifier les infos du guide",
     "guide.delete_guide_tooltip": "Supprimer le guide",
-    "guide.default_new_name": "Nouveau guide"
+    "guide.default_new_name": "Nouveau guide",
+    "lib.has_db": "Avec DB communautaire",
+    "lib.has_db_tooltip": "Afficher uniquement les jeux avec une base de données communautaire",
+    "lib.outdated_db": "DB obsolète",
+    "lib.outdated_db_tooltip": "Bases communautaires contenant moins de succès que la plateforme n'en indique actuellement",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB obsolète",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "vérification…",
+    "ach.voids_edit_label": "Annule (les rend impossibles)",
+    "ach.voids_label": "Annule :",
+    "ach.voids_tooltip": "Obtenir celui-ci rend ceux-là impossibles dans la même partie",
+    "ach.voided_by_label": "Annulé par :",
+    "ach.voided_by_tooltip": "Obtenir l'un de ceux-ci rend celui-ci impossible dans la même partie"
 }

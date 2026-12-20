@@ -1356,7 +1356,7 @@ function App() {
                         notes: localEdit.notes || "", globalPercent: Math.min(calcPercent, 100),
                         ra_points: a.Points != null ? Number(a.Points) : undefined, ra_trueratio: a.TrueRatio != null ? Number(a.TrueRatio) : undefined,
                         ra_type: typeof rawType === "string" && rawType ? rawType.toLowerCase() : undefined,
-                        requires: localEdit.requires ?? communityAch.requires ?? [],
+                        requires: localEdit.requires ?? communityAch.requires ?? [], voids: localEdit.voids ?? communityAch.voids ?? [],
                     };
                 });
             } else if (isTargetXbox) {
@@ -1383,7 +1383,7 @@ function App() {
                         video_url: localEdit.video_url ?? communityAch.video_url ?? "", notes: localEdit.notes || "",
                         globalPercent: typeof rarityPct === "number" ? rarityPct : undefined,
                         xbox_gamerscore: a.rewards?.find((r: any) => r.type === "Gamerscore")?.value != null ? Number(a.rewards.find((r: any) => r.type === "Gamerscore").value) : undefined,
-                        requires: localEdit.requires ?? communityAch.requires ?? [],
+                        requires: localEdit.requires ?? communityAch.requires ?? [], voids: localEdit.voids ?? communityAch.voids ?? [],
                     };
                 }).filter((a: MergedAchievement) => a.apiname);
 
@@ -1418,7 +1418,7 @@ function App() {
                         chapter: localEdit.chapter ?? communityAch.chapter ?? "", hint: localEdit.hint ?? communityAch.hint ?? "",
                         video_url: localEdit.video_url ?? communityAch.video_url ?? "", notes: localEdit.notes || "",
                         globalPercent: rarityPct,
-                        requires: localEdit.requires ?? communityAch.requires ?? [],
+                        requires: localEdit.requires ?? communityAch.requires ?? [], voids: localEdit.voids ?? communityAch.voids ?? [],
                     };
                 }).filter((a: MergedAchievement) => a.apiname);
 
@@ -1445,7 +1445,7 @@ function App() {
                     is_missable: localEdit.is_missable ?? communityAch.is_missable ?? false, is_spoiler: localEdit.is_spoiler ?? communityAch.is_spoiler ?? false,
                     chapter: localEdit.chapter ?? communityAch.chapter ?? "", hint: localEdit.hint ?? communityAch.hint ?? "",
                     video_url: localEdit.video_url ?? communityAch.video_url ?? "", notes: localEdit.notes || "",
-                    globalPercent: currentPcts.get(schemaAch.name), requires: localEdit.requires ?? communityAch.requires ?? [],
+                    globalPercent: currentPcts.get(schemaAch.name), requires: localEdit.requires ?? communityAch.requires ?? [], voids: localEdit.voids ?? communityAch.voids ?? [],
                     steam_group: schemaAch.groupid, archived: schemaAch.archived,
                   };
                 }).filter(a => a.apiname);
@@ -1492,7 +1492,8 @@ function App() {
                   old.unlocked !== m.unlocked || old.chapter !== m.chapter || old.hint !== m.hint || old.video_url !== m.video_url ||
                   old.is_missable !== m.is_missable || old.is_spoiler !== m.is_spoiler || old.notes !== m.notes || old.globalPercent !== m.globalPercent ||
                   old.ra_points !== m.ra_points || old.ra_trueratio !== m.ra_trueratio || old.is_official_missable !== m.is_official_missable ||
-                  old.display_name !== m.display_name || old.description !== m.description
+                  old.display_name !== m.display_name || old.description !== m.description ||
+(old.requires || []).join("|") !== (m.requires || []).join("|") || (old.voids || []).join("|") !== (m.voids || []).join("|")
                 ) { changed = true; return m; }
                 return old;
               });
@@ -1585,7 +1586,7 @@ function App() {
           notes: localEdit.notes || "", globalPercent: Math.min(calcPercent, 100),
           ra_points: a.Points != null ? Number(a.Points) : undefined, ra_trueratio: a.TrueRatio != null ? Number(a.TrueRatio) : undefined,
           ra_type: typeof rawType === "string" && rawType ? rawType.toLowerCase() : undefined,
-          requires: localEdit.requires ?? communityAch.requires ?? [],
+          requires: localEdit.requires ?? communityAch.requires ?? [], voids: localEdit.voids ?? communityAch.voids ?? [],
         };
       });
     } else if (isXbox) {
@@ -1610,7 +1611,7 @@ function App() {
           video_url: localEdit.video_url ?? communityAch.video_url ?? "", notes: localEdit.notes || "",
           globalPercent: typeof rarityPct === "number" ? rarityPct : undefined,
           xbox_gamerscore: a.rewards?.find((r: any) => r.type === "Gamerscore")?.value != null ? Number(a.rewards.find((r: any) => r.type === "Gamerscore").value) : undefined,
-          requires: localEdit.requires ?? communityAch.requires ?? [],
+          requires: localEdit.requires ?? communityAch.requires ?? [], voids: localEdit.voids ?? communityAch.voids ?? [],
         };
       }).filter((a: MergedAchievement) => a.apiname);
     } else if (isPSN) {
@@ -1635,7 +1636,7 @@ function App() {
           is_missable: localEdit.is_missable ?? communityAch.is_missable ?? false, is_spoiler: localEdit.is_spoiler ?? communityAch.is_spoiler ?? (a.trophyHidden || false),
           chapter: localEdit.chapter ?? communityAch.chapter ?? "", hint: localEdit.hint ?? communityAch.hint ?? "",
           video_url: localEdit.video_url ?? communityAch.video_url ?? "", notes: localEdit.notes || "",
-          globalPercent: rarityPct, requires: localEdit.requires ?? communityAch.requires ?? [],
+          globalPercent: rarityPct, requires: localEdit.requires ?? communityAch.requires ?? [], voids: localEdit.voids ?? communityAch.voids ?? [],
         };
       }).filter((a: MergedAchievement) => a.apiname);
     } else {
@@ -1665,7 +1666,7 @@ function App() {
           is_missable: localEdit.is_missable ?? communityAch.is_missable ?? false, is_spoiler: localEdit.is_spoiler ?? communityAch.is_spoiler ?? false,
           chapter: localEdit.chapter ?? communityAch.chapter ?? "", hint: localEdit.hint ?? communityAch.hint ?? "",
           video_url: localEdit.video_url ?? communityAch.video_url ?? "", notes: localEdit.notes || "",
-          globalPercent: currentPcts.get(schemaAch.name), requires: localEdit.requires ?? communityAch.requires ?? [],
+          globalPercent: currentPcts.get(schemaAch.name), requires: localEdit.requires ?? communityAch.requires ?? [], voids: localEdit.voids ?? communityAch.voids ?? [],
           steam_group: schemaAch.groupid, archived: schemaAch.archived,
         };
       }).filter(a => a.apiname);
@@ -1984,7 +1985,7 @@ function App() {
         return {
           apiname: ach.apiname, display_name: orig.display_name || ach.display_name, description: orig.description || ach.description,
           chapter: edits.chapter ?? orig.chapter ?? "", hint: edits.hint ?? orig.hint ?? "", is_missable: edits.is_missable ?? orig.is_missable ?? false,
-          is_spoiler: edits.is_spoiler ?? orig.is_spoiler ?? false, video_url: edits.video_url ?? orig.video_url ?? "", requires: edits.requires ?? orig.requires ?? []
+          is_spoiler: edits.is_spoiler ?? orig.is_spoiler ?? false, video_url: edits.video_url ?? orig.video_url ?? "", requires: edits.requires ?? orig.requires ?? [], voids: edits.voids ?? orig.voids ?? []
         };
       });
 

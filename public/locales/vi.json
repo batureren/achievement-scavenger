@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "Xuất & Tạo PR",
     "guide.edit_info_tooltip": "Chỉnh sửa Thông tin Hướng dẫn",
     "guide.delete_guide_tooltip": "Xóa Hướng dẫn",
-    "guide.default_new_name": "Hướng dẫn mới"
+    "guide.default_new_name": "Hướng dẫn mới",
+    "lib.has_db": "Có DB cộng đồng",
+    "lib.has_db_tooltip": "Chỉ hiện game có cơ sở dữ liệu cộng đồng",
+    "lib.outdated_db": "DB lỗi thời",
+    "lib.outdated_db_tooltip": "Cơ sở dữ liệu cộng đồng có ít thành tựu hơn số nền tảng hiện báo",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB lỗi thời",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "đang kiểm tra…",
+    "ach.voids_edit_label": "Vô hiệu hóa (khiến chúng không thể đạt được)",
+    "ach.voids_label": "Vô hiệu hóa:",
+    "ach.voids_tooltip": "Đạt thành tựu này khiến các thành tựu sau không thể đạt trong cùng lượt chơi",
+    "ach.voided_by_label": "Bị vô hiệu hóa bởi:",
+    "ach.voided_by_tooltip": "Đạt bất kỳ thành tựu nào trong số này khiến thành tựu này không thể đạt trong cùng lượt chơi"
 }

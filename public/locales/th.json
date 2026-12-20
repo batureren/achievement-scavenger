@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "ส่งออกและสร้าง PR",
     "guide.edit_info_tooltip": "แก้ไขข้อมูลคู่มือ",
     "guide.delete_guide_tooltip": "ลบคู่มือ",
-    "guide.default_new_name": "คู่มือใหม่"
+    "guide.default_new_name": "คู่มือใหม่",
+    "lib.has_db": "มี DB ชุมชน",
+    "lib.has_db_tooltip": "แสดงเฉพาะเกมที่มีฐานข้อมูลชุมชน",
+    "lib.outdated_db": "DB ล้าสมัย",
+    "lib.outdated_db_tooltip": "ฐานข้อมูลชุมชนที่มีความสำเร็จน้อยกว่าที่แพลตฟอร์มรายงานในปัจจุบัน",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB ล้าสมัย",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "กำลังตรวจสอบ…",
+    "ach.voids_edit_label": "ทำให้เป็นโมฆะ (ทำให้ไม่สามารถได้รับ)",
+    "ach.voids_label": "ทำให้เป็นโมฆะ:",
+    "ach.voids_tooltip": "การได้รับอันนี้ทำให้อันเหล่านี้ไม่สามารถได้รับในการเล่นรอบเดียวกัน",
+    "ach.voided_by_label": "ถูกทำให้เป็นโมฆะโดย:",
+    "ach.voided_by_tooltip": "การได้รับอันใดอันหนึ่งเหล่านี้ทำให้อันนี้ไม่สามารถได้รับในการเล่นรอบเดียวกัน"
 }

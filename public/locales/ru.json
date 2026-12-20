@@ -480,5 +480,18 @@
     "guide.export_pr_tooltip": "Экспорт и Создание PR",
     "guide.edit_info_tooltip": "Редактировать инфо руководства",
     "guide.delete_guide_tooltip": "Удалить руководство",
-    "guide.default_new_name": "Новое руководство"
+    "guide.default_new_name": "Новое руководство",
+    "lib.has_db": "Есть база сообщества",
+    "lib.has_db_tooltip": "Показывать только игры с базой данных сообщества",
+    "lib.outdated_db": "Устаревшая база",
+    "lib.outdated_db_tooltip": "Базы сообщества, в которых меньше достижений, чем сейчас сообщает платформа",
+    "lib.db_badge": "БД",
+    "lib.db_badge_outdated": "БД устарела",
+    "lib.db_counts": "БД {db} / API {api}",
+    "lib.db_checking": "проверка…",
+    "ach.voids_edit_label": "Аннулирует (делает их недоступными)",
+    "ach.voids_label": "Аннулирует:",
+    "ach.voids_tooltip": "Получение этого делает эти недоступными в том же прохождении",
+    "ach.voided_by_label": "Аннулируется:",
+    "ach.voided_by_tooltip": "Получение любого из них делает это недоступным в том же прохождении"
 }

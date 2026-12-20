@@ -67,8 +67,8 @@ async function requestAiGuide(
     platformContext = "Platform: Steam / PC";
   }
 
-  const verifiedMissable = ach.is_missable 
-    ? "YES (CRITICAL: This achievement is strictly missable. Identify the exact point of no return)" 
+  const verifiedMissable = ach.is_missable
+    ? "YES (CRITICAL: This achievement is strictly missable. Identify the exact point of no return)"
     : "No known lockout reported";
   const verifiedChapter = ach.chapter ? `Chapter / Region: "${ach.chapter}"` : "";
   const verifiedHint = ach.hint ? `Database Hint: "${ach.hint}"` : "";
@@ -155,24 +155,82 @@ Provide practical shortcuts, optimal routes, gear/settings recommendations, or c
   return text;
 }
 
-function AchievementCardBase({ 
-  ach, 
-  achievements, 
-  isTracked, 
-  isHintHidden, 
-  editMode, 
-  localOrOfficialEditData, 
-  allKnownChaptersForDropdown, 
+interface RelationPickerProps {
+  label: string;
+  count: number;
+  isOpen: boolean;
+  onToggleOpen: () => void;
+  search: string;
+  onSearch: (s: string) => void;
+  options: MergedAchievement[];
+  selected: string[];
+  onChange: (other: MergedAchievement, checked: boolean) => void;
+  searchPlaceholder: string;
+}
+
+function RelationPicker({ label, count, isOpen, onToggleOpen, search, onSearch, options, selected, onChange, searchPlaceholder }: RelationPickerProps) {
+  const term = search.trim().toLowerCase();
+  return (
+    <div className="edit-requires">
+      <button
+        className="btn-small"
+        onClick={onToggleOpen}
+        style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(0,0,0,0.2)" }}
+      >
+        <span>{label} ({count})</span>
+        <span>{isOpen ? "▲" : "▼"}</span>
+      </button>
+
+      {isOpen && (
+        <div style={{ marginTop: "8px", border: "1px solid var(--border-color)", borderRadius: "6px", background: "var(--bg-color)", padding: "8px" }}>
+          <input
+            type="text"
+            placeholder={searchPlaceholder}
+            value={search}
+            onChange={e => onSearch(e.target.value)}
+            className="edit-input"
+            style={{ width: "100%", marginBottom: "8px", boxSizing: "border-box" }}
+          />
+          <div className="edit-requires-list" style={{ maxHeight: "200px", overflowY: "auto" }}>
+            {options
+              .filter(a => !term || a.display_name.toLowerCase().includes(term))
+              .map(other => (
+                <label key={other.apiname} className="edit-requires-item" style={{ display: "flex", alignItems: "center", gap: "6px", padding: "4px 0", cursor: "pointer", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(other.apiname)}
+                    onChange={e => onChange(other, e.target.checked)}
+                  />
+                  <span style={{ fontSize: "0.85rem" }}>{other.display_name}</span>
+                </label>
+              ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AchievementCardBase({
+  ach,
+  achievements,
+  isTracked,
+  isHintHidden,
+  editMode,
+  localOrOfficialEditData,
+  allKnownChaptersForDropdown,
   gameName = "Game",
   geminiApiKey = "",
-  handleToggleTrack, 
-  handleToggleHint, 
-  handleEdit, 
-  t 
+  handleToggleTrack,
+  handleToggleHint,
+  handleEdit,
+  t
 }: AchievementCardProps) {
 
   const [showRequires, setShowRequires] = useState(false);
   const [reqSearch, setReqSearch] = useState("");
+  const [showVoids, setShowVoids] = useState(false);
+  const [voidSearch, setVoidSearch] = useState("");
 
   const storageKey = `scavenger_ai_${ach._appId || "default"}_${ach.apiname}`;
 
@@ -199,15 +257,53 @@ function AchievementCardBase({
   const tier = ach.globalPercent != null ? getRarityTier(ach.globalPercent) : null;
   const pColor = tier ? tier.color : "var(--text-muted)";
 
+  const sameSet = (a: MergedAchievement) => (a._appId || "") === (ach._appId || "");
+
+  const currentRequires: string[] = localOrOfficialEditData.requires ?? ach.requires ?? [];
+  const currentVoids: string[] = localOrOfficialEditData.voids ?? ach.voids ?? [];
+
+  const voidsIds = (ach.voids || []).filter(id => id !== ach.apiname);
+  const voidedByAchs = achievements.filter(a => sameSet(a) && a.apiname !== ach.apiname && a.voids?.includes(ach.apiname));
+  const voidedByIds = voidedByAchs.map(a => a.apiname);
+
+  const findInSet = (id: string) => achievements.find(a => a.apiname === id && sameSet(a));
+  const isVoidedNow = !ach.unlocked && voidedByAchs.some(a => a.unlocked);
+
   const triggerHighlight = (id: string) => {
     const el = document.getElementById(`ach-${id}`);
-    if (el) { 
-      el.scrollIntoView({ behavior: "smooth", block: "center" }); 
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
       el.classList.remove("chain-highlight");
       void el.offsetWidth;
-      el.classList.add("chain-highlight"); 
-      setTimeout(() => el.classList.remove("chain-highlight"), 1500); 
+      el.classList.add("chain-highlight");
+      setTimeout(() => el.classList.remove("chain-highlight"), 1500);
     }
+  };
+
+  const handleVoidChange = (other: MergedAchievement, checked: boolean) => {
+    const next = checked
+      ? Array.from(new Set([...currentVoids, other.apiname]))
+      : currentVoids.filter(id => id !== other.apiname);
+    handleEdit(ach.apiname, "voids", next);
+  };
+
+  const renderVoidRow = (labelKey: string, labelDefault: string, ids: string[], title: string) => {
+    if (!ids.length) return null;
+    return (
+      <div className="chain-row">
+        <span className="chain-label" title={title}>{t(labelKey, { defaultValue: labelDefault })}</span>
+        {ids.map(id => {
+          const other = findInSet(id);
+          if (!other) return null;
+          return (
+            <button key={id} className={`chain-badge chain-badge--voids${other.unlocked ? " chain-badge--voids-done" : ""}`}
+              onClick={() => triggerHighlight(id)}>
+              {other.unlocked ? "✅" : "⛔"} {other.display_name}
+            </button>
+          );
+        })}
+      </div>
+    );
   };
 
   const executeFetchAi = async () => {
@@ -254,9 +350,9 @@ function AchievementCardBase({
   };
 
   return (
-    <div id={`ach-${ach.apiname}`} className={`achievement-card ${ach.unlocked ? "unlocked" : ""} ${isTracked ? "is-tracked-card" : ""} ${ach.is_spoiler ? 'spoiler-wrap' : ''} ${ach._steamSetColor ? "has-steam-set" : ""}`} style={ach._steamSetColor ? ({ "--set-color": ach._steamSetColor } as React.CSSProperties) : undefined}>
+    <div id={`ach-${ach.apiname}`} className={`achievement-card ${ach.unlocked ? "unlocked" : ""} ${isTracked ? "is-tracked-card" : ""} ${isVoidedNow ? "is-voided-card" : ""} ${ach.is_spoiler ? 'spoiler-wrap' : ''}`}>
       <div className="achievement-card-bg" style={{ width: `${ach.globalPercent || 0}%` }} />
-      
+
       {ach.is_missable && (
         <span className="missable-badge">MISSABLE</span>
       )}
@@ -268,14 +364,14 @@ function AchievementCardBase({
           {ach._setName}
         </span>
       )}
-      
+
       <div className="card-top" style={{ alignItems: "center" }}>
         <div style={{ position: "relative" }}>
-          <ProgressiveImage 
-            src={ach.unlocked ? ach.icon : (ach.icongray || ach.icon)} 
+          <ProgressiveImage
+            src={ach.unlocked ? ach.icon : (ach.icongray || ach.icon)}
             fallbackSrc={ach.icon}
-            alt={ach.display_name} 
-            className={`ach-icon ${!ach.unlocked && (!ach.icongray || ach.icongray === ach.icon) ? "is-gray-fallback" : ""}`} 
+            alt={ach.display_name}
+            className={`ach-icon ${!ach.unlocked && (!ach.icongray || ach.icongray === ach.icon) ? "is-gray-fallback" : ""}`}
           />
           {!ach.unlocked && <div className="lock-overlay">🔒</div>}
         </div>
@@ -284,7 +380,7 @@ function AchievementCardBase({
           <div className="title-row">
             <h3 className={`ach-title ${ach.unlocked ? "unlocked" : ""} ${ach.is_spoiler ? 'spoiler-blur' : ''}`} style={{ display: "flex", alignItems: "center", flexWrap: "wrap" }}>
               {ach.display_name}
-              
+
               {ach.ra_points !== undefined && (
                 <span className="ra-points-display" style={{ fontSize: "0.85em", marginLeft: "8px", display: "inline-flex", gap: "8px", alignItems: "center", fontWeight: "normal" }}>
                     <span style={{ color: "#fcd34d", display: "inline-flex", alignItems: "center", gap: "3px" }} title={t("ach.points_tooltip")}>
@@ -299,7 +395,6 @@ function AchievementCardBase({
               )}
             </h3>
             {ach.chapter && !editMode && <span className="chapter-tag">{ach.chapter}</span>}
-            {ach._steamSetName && !editMode && <span className="chapter-tag steam-set-chip">{ach._steamSetName}</span>}
             <div className="card-actions">
               {ach.ra_type === "progression" && (
                 <span
@@ -319,7 +414,7 @@ function AchievementCardBase({
               )}
 
               {!editMode && (
-                <button 
+                <button
                   className={`icon-btn icon-btn--ai ${aiGuide ? "has-cached-guide" : ""} ${showAiGuide ? "active-guide-open" : ""} ${!geminiApiKey && !aiGuide ? "is-yt-fallback" : ""}`}
                   onClick={handleToggleAiGuide}
                   disabled={aiLoading}
@@ -370,7 +465,7 @@ function AchievementCardBase({
                   <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 </button>
               )}
-              
+
               {!editMode && ach.globalPercent !== undefined && <div className="ach-global-percent" style={{ color: pColor }}>{ach.globalPercent.toFixed(1)} %</div>}
             </div>
           </div>
@@ -389,30 +484,30 @@ function AchievementCardBase({
               <span>AI Guide (Online Grounded)</span>
             </div>
             <div className="ai-guide-actions">
-              <button 
-                className="ai-guide-btn" 
-                onClick={handleRedoAi} 
-                disabled={aiLoading} 
+              <button
+                className="ai-guide-btn"
+                onClick={handleRedoAi}
+                disabled={aiLoading}
                 title="Search internet again and regenerate"
               >
-                <svg 
-                  className={aiLoading ? "spin-icon" : ""} 
-                  width="13" 
-                  height="13" 
-                  viewBox="0 0 24 24" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  strokeWidth="2" 
-                  strokeLinecap="round" 
+                <svg
+                  className={aiLoading ? "spin-icon" : ""}
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
                   strokeLinejoin="round"
                 >
                   <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
                 </svg>
                 <span>{aiLoading ? "Regenerating..." : "Regenerate"}</span>
               </button>
-              <button 
-                className="btn-remove-link" 
-                onClick={() => setShowAiGuide(false)} 
+              <button
+                className="btn-remove-link"
+                onClick={() => setShowAiGuide(false)}
                 title="Close"
               >
                 ✕
@@ -444,65 +539,49 @@ function AchievementCardBase({
             <option value="">{t("chap.none")}</option>
             {allKnownChaptersForDropdown.map(c => (<option key={c} value={c}>{c}</option>))}
           </select>
-          
+
           <textarea placeholder={t("ach.hint_placeholder")} value={localOrOfficialEditData.hint ?? ach.hint ?? ""} onChange={e => handleEdit(ach.apiname, "hint", e.target.value)} className="edit-input edit-textarea" />
-          
+
           <input type="text" placeholder={t("ach.video_url_placeholder")} value={localOrOfficialEditData.video_url ?? ach.video_url ?? ""} onChange={e => handleEdit(ach.apiname, "video_url", e.target.value)} className="edit-input" />
           <textarea placeholder={t("ach.notes_placeholder")} value={localOrOfficialEditData.notes ?? ach.notes ?? ""} onChange={e => handleEdit(ach.apiname, "notes", e.target.value)} className="edit-input edit-textarea" style={{ borderLeft: "3px solid var(--accent-green)" }} />
           <div className="edit-checks">
             <label className="edit-check-label" style={{ opacity: ach.is_official_missable ? 0.6 : 1, cursor: ach.is_official_missable ? "not-allowed" : "pointer" }}>
-              <input type="checkbox" checked={ach.is_missable || false} disabled={ach.is_official_missable} onChange={e => handleEdit(ach.apiname, "is_missable", e.target.checked)} /> 
+              <input type="checkbox" checked={ach.is_missable || false} disabled={ach.is_official_missable} onChange={e => handleEdit(ach.apiname, "is_missable", e.target.checked)} />
               {t("ach.is_missable_label")} {ach.is_official_missable && <span style={{ color: "var(--accent-yellow)", marginLeft: "4px" }}>{t("ach.official_label")}</span>}
             </label>
             <label className="edit-check-label"><input type="checkbox" checked={ach.is_spoiler || false} onChange={e => handleEdit(ach.apiname, "is_spoiler", e.target.checked)} /> {t("ach.is_spoiler_label")}</label>
           </div>
 
-          <div className="edit-requires">
-            <button 
-              className="btn-small" 
-              onClick={() => setShowRequires(!showRequires)}
-              style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(0,0,0,0.2)" }}
-            >
-              <span>{t("ach.requires_prereq_label")} ({(localOrOfficialEditData.requires ?? ach.requires ?? []).length})</span>
-              <span>{showRequires ? "▲" : "▼"}</span>
-            </button>
-            
-            {showRequires && (
-              <div style={{ marginTop: "8px", border: "1px solid var(--border-color)", borderRadius: "6px", background: "var(--bg-color)", padding: "8px" }}>
-                <input 
-                  type="text" 
-                  placeholder={t("search.achievements")}
-                  value={reqSearch}
-                  onChange={e => setReqSearch(e.target.value)}
-                  className="edit-input"
-                  style={{ width: "100%", marginBottom: "8px", boxSizing: "border-box" }}
-                />
-                <div className="edit-requires-list" style={{ maxHeight: "200px", overflowY: "auto" }}>
-                  {achievements
-                    .filter(a => a.apiname !== ach.apiname && (!reqSearch.trim() || a.display_name.toLowerCase().includes(reqSearch.trim().toLowerCase())))
-                    .map(other => {
-                      const currentRequires: string[] = localOrOfficialEditData.requires ?? ach.requires ?? [];
-                      const isChecked = currentRequires.includes(other.apiname);
-                      return (
-                        <label key={other.apiname} className="edit-requires-item" style={{ display: "flex", alignItems: "center", gap: "6px", padding: "4px 0", cursor: "pointer", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={e => {
-                              const next = e.target.checked
-                                ? [...currentRequires, other.apiname]
-                                : currentRequires.filter(id => id !== other.apiname);
-                              handleEdit(ach.apiname, "requires", next);
-                            }}
-                          />
-                          <span style={{ fontSize: "0.85rem" }}>{other.display_name}</span>
-                        </label>
-                      );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
+          <RelationPicker
+            label={t("ach.requires_prereq_label")}
+            count={currentRequires.length}
+            isOpen={showRequires}
+            onToggleOpen={() => setShowRequires(!showRequires)}
+            search={reqSearch}
+            onSearch={setReqSearch}
+            options={achievements.filter(a => a.apiname !== ach.apiname)}
+            selected={currentRequires}
+            searchPlaceholder={t("search.achievements")}
+            onChange={(other, checked) => {
+              const next = checked
+                ? [...currentRequires, other.apiname]
+                : currentRequires.filter(id => id !== other.apiname);
+              handleEdit(ach.apiname, "requires", next);
+            }}
+          />
+
+          <RelationPicker
+            label={t("ach.voids_edit_label", { defaultValue: "Voids (makes these unobtainable)" })}
+            count={currentVoids.length}
+            isOpen={showVoids}
+            onToggleOpen={() => setShowVoids(!showVoids)}
+            search={voidSearch}
+            onSearch={setVoidSearch}
+            options={achievements.filter(a => a.apiname !== ach.apiname && sameSet(a))}
+            selected={currentVoids}
+            searchPlaceholder={t("search.achievements")}
+            onChange={handleVoidChange}
+          />
         </div>
       ) : (
         <>
@@ -536,7 +615,10 @@ function AchievementCardBase({
               </div>
             );
           })()}
-          
+
+          {renderVoidRow("ach.voids_label", "Voids:", voidsIds, t("ach.voids_tooltip", { defaultValue: "Earning this makes these unobtainable in the same playthrough" }))}
+          {renderVoidRow("ach.voided_by_label", "Voided by:", voidedByIds, t("ach.voided_by_tooltip", { defaultValue: "Earning any of these makes this one unobtainable in the same playthrough" }))}
+
           {ach.notes && (
             <div className="notes-box">
               <CollapsibleBox maxHeight={80}>
@@ -544,7 +626,7 @@ function AchievementCardBase({
               </CollapsibleBox>
             </div>
           )}
-          
+
           {ach.hint && !isHintHidden && (
             <div className={`hint-box ${ach.is_spoiler ? 'spoiler-blur' : ''}`}>
               <CollapsibleBox maxHeight={150}>

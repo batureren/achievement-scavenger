@@ -480,5 +480,18 @@
     "guide.export_pr_tooltip": "Eksportuj i Utwórz PR",
     "guide.edit_info_tooltip": "Edytuj Informacje o Przewodniku",
     "guide.delete_guide_tooltip": "Usuń Przewodnik",
-    "guide.default_new_name": "Nowy Przewodnik"
+    "guide.default_new_name": "Nowy Przewodnik",
+    "lib.has_db": "Z bazą społeczności",
+    "lib.has_db_tooltip": "Pokaż tylko gry z bazą danych społeczności",
+    "lib.outdated_db": "Nieaktualna baza",
+    "lib.outdated_db_tooltip": "Bazy społeczności z mniejszą liczbą osiągnięć, niż obecnie podaje platforma",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "Baza nieaktualna",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "sprawdzanie…",
+    "ach.voids_edit_label": "Wyklucza (czyni je niemożliwymi)",
+    "ach.voids_label": "Wyklucza:",
+    "ach.voids_tooltip": "Zdobycie tego uniemożliwia zdobycie tych w tym samym przejściu",
+    "ach.voided_by_label": "Wykluczone przez:",
+    "ach.voided_by_tooltip": "Zdobycie któregokolwiek z nich uniemożliwia zdobycie tego w tym samym przejściu"
 }

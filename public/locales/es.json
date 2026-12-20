@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "Exportar y Crear PR",
     "guide.edit_info_tooltip": "Editar Info de la Guía",
     "guide.delete_guide_tooltip": "Eliminar Guía",
-    "guide.default_new_name": "Nueva Guía"
+    "guide.default_new_name": "Nueva Guía",
+    "lib.has_db": "Con DB de la comunidad",
+    "lib.has_db_tooltip": "Mostrar solo juegos con base de datos de la comunidad",
+    "lib.outdated_db": "DB desactualizada",
+    "lib.outdated_db_tooltip": "Bases de datos de la comunidad con menos logros de los que indica la plataforma",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB desactualizada",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "comprobando…",
+    "ach.voids_edit_label": "Anula (los hace inalcanzables)",
+    "ach.voids_label": "Anula:",
+    "ach.voids_tooltip": "Conseguir este hace que estos sean inalcanzables en la misma partida",
+    "ach.voided_by_label": "Anulado por:",
+    "ach.voided_by_tooltip": "Conseguir cualquiera de estos hace que este sea inalcanzable en la misma partida"
 }

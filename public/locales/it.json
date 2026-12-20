@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "Esporta e Crea PR",
     "guide.edit_info_tooltip": "Modifica Info Guida",
     "guide.delete_guide_tooltip": "Elimina Guida",
-    "guide.default_new_name": "Nuova Guida"
+    "guide.default_new_name": "Nuova Guida",
+    "lib.has_db": "Con DB della community",
+    "lib.has_db_tooltip": "Mostra solo i giochi con un database della community",
+    "lib.outdated_db": "DB obsoleto",
+    "lib.outdated_db_tooltip": "Database della community con meno obiettivi di quelli indicati dalla piattaforma",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB obsoleto",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "verifica…",
+    "ach.voids_edit_label": "Annulla (li rende irraggiungibili)",
+    "ach.voids_label": "Annulla:",
+    "ach.voids_tooltip": "Ottenere questo rende questi irraggiungibili nella stessa partita",
+    "ach.voided_by_label": "Annullato da:",
+    "ach.voided_by_tooltip": "Ottenere uno di questi rende questo irraggiungibile nella stessa partita"
 }

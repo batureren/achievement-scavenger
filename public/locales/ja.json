@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "エクスポートとPRの作成",
     "guide.edit_info_tooltip": "ガイド情報の編集",
     "guide.delete_guide_tooltip": "ガイドの削除",
-    "guide.default_new_name": "新しいガイド"
+    "guide.default_new_name": "新しいガイド",
+    "lib.has_db": "コミュニティDBあり",
+    "lib.has_db_tooltip": "コミュニティデータベースがあるゲームのみ表示",
+    "lib.outdated_db": "古いDB",
+    "lib.outdated_db_tooltip": "プラットフォームが現在報告している数より実績が少ないコミュニティDB",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB 古い",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "確認中…",
+    "ach.voids_edit_label": "無効化（これらを取得不能にする）",
+    "ach.voids_label": "無効化：",
+    "ach.voids_tooltip": "この実績を取得すると、同じ周回ではこれらが取得不能になります",
+    "ach.voided_by_label": "無効化元：",
+    "ach.voided_by_tooltip": "これらのいずれかを取得すると、同じ周回ではこの実績が取得不能になります"
 }

@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "내보내기 및 PR 생성",
     "guide.edit_info_tooltip": "가이드 정보 편집",
     "guide.delete_guide_tooltip": "가이드 삭제",
-    "guide.default_new_name": "새 가이드"
+    "guide.default_new_name": "새 가이드",
+    "lib.has_db": "커뮤니티 DB 있음",
+    "lib.has_db_tooltip": "커뮤니티 데이터베이스가 있는 게임만 표시",
+    "lib.outdated_db": "오래된 DB",
+    "lib.outdated_db_tooltip": "플랫폼이 현재 보고하는 것보다 도전과제가 적은 커뮤니티 DB",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB 오래됨",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "확인 중…",
+    "ach.voids_edit_label": "무효화 (이것들을 획득 불가로 만듦)",
+    "ach.voids_label": "무효화:",
+    "ach.voids_tooltip": "이것을 달성하면 같은 회차에서 이것들을 획득할 수 없게 됩니다",
+    "ach.voided_by_label": "무효화 원인:",
+    "ach.voided_by_tooltip": "이 중 하나라도 달성하면 같은 회차에서 이것을 획득할 수 없게 됩니다"
 }

@@ -474,5 +474,18 @@
     "guide.export_pr_tooltip": "Exportar e Criar PR",
     "guide.edit_info_tooltip": "Editar Info do Guia",
     "guide.delete_guide_tooltip": "Excluir Guia",
-    "guide.default_new_name": "Novo Guia"
+    "guide.default_new_name": "Novo Guia",
+    "lib.has_db": "Com DB da comunidade",
+    "lib.has_db_tooltip": "Mostrar apenas jogos com banco de dados da comunidade",
+    "lib.outdated_db": "DB desatualizado",
+    "lib.outdated_db_tooltip": "Bancos da comunidade com menos conquistas do que a plataforma informa atualmente",
+    "lib.db_badge": "DB",
+    "lib.db_badge_outdated": "DB desatualizado",
+    "lib.db_counts": "DB {db} / API {api}",
+    "lib.db_checking": "verificando…",
+    "ach.voids_edit_label": "Anula (torna estas impossíveis)",
+    "ach.voids_label": "Anula:",
+    "ach.voids_tooltip": "Obter esta torna estas impossíveis na mesma jogatina",
+    "ach.voided_by_label": "Anulada por:",
+    "ach.voided_by_tooltip": "Obter qualquer uma destas torna esta impossível na mesma jogatina"
 }
