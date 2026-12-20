@@ -2,7 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { safeParseJSON } from "./utils";
 import { MergedAchievement, SteamAchievementGroup } from "./types";
 
-const ICON_BASE = "https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps";
+const ICON_BASE = "https://shared.fastly.steamstatic.com/community_assets/images/apps";
+const LEGACY_ICON_PATH = /^https?:\/\/(?:steamcdn-a\.akamaihd\.net|cdn\.(?:akamai|cloudflare|fastly)\.steamstatic\.com)\/steamcommunity\/public\/images\/apps\//i;
 
 export interface SteamSchemaResult {
   schema: any[];
@@ -25,7 +26,8 @@ export function steamSetColor(index: number): string {
 
 const toIconUrl = (appId: string, file: unknown): string => {
   if (typeof file !== "string" || !file) return "";
-  return /^https?:\/\//i.test(file) ? file : `${ICON_BASE}/${appId}/${file}`;
+  if (/^https?:\/\//i.test(file)) return file.replace(LEGACY_ICON_PATH, `${ICON_BASE}/`);
+  return `${ICON_BASE}/${appId}/${file}`;
 };
 
 function normalizeGroups(rawGroups: unknown, schema: any[]): SteamAchievementGroup[] {
@@ -96,7 +98,11 @@ async function loadLegacy(appId: string, apiKey: string, lang: string): Promise<
   ]);
 
   const parsedSchema = safeParseJSON(schemaRes);
-  const achs = parsedSchema.game?.availableGameStats?.achievements || [];
+  const achs = (parsedSchema.game?.availableGameStats?.achievements || []).map((a: any) => ({
+    ...a,
+    icon: toIconUrl(appId, a.icon),
+    icongray: toIconUrl(appId, a.icongray || a.icon),
+  }));
   const schema = [{ appIdMarker: appId }, ...achs];
 
   const parsedPct = safeParseJSON(pctRes);
