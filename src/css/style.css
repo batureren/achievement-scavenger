@@ -5834,3 +5834,48 @@ video.cl-item-img {
   from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
 }
+
+.library-db-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.library-db-chip-count {
+  font-size: 0.7rem;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.library-db-chip.active {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  background: color-mix(in srgb, var(--accent-green) 12%, transparent);
+}
+
+.library-db-chip--outdated.active {
+  border-color: var(--accent-yellow);
+  color: var(--accent-yellow);
+  background: color-mix(in srgb, var(--accent-yellow) 12%, transparent);
+}
+
+.library-card-banner-db {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent-green);
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid color-mix(in srgb, var(--accent-green) 45%, transparent);
+  padding: 1px 7px;
+  border-radius: 999px;
+  z-index: 2;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.library-card-banner-db--outdated {
+  color: var(--accent-yellow);
+  border-color: color-mix(in srgb, var(--accent-yellow) 45%, transparent);
+}

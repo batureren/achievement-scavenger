@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { invoke, convertFileSrc } from "@tauri-apps/api/core";
 import toast from "react-hot-toast";
 import {
-  GameHistory, LibraryFilter, LibrarySortOrder, CompletionStatus, GameLink, CompletionRating, GameHistorySteamSet
+  GameHistory, LibraryFilter, LibrarySortOrder, CompletionStatus, GameLink
 } from "../types";
 import { COMPLETION_CONFIG, COMPLETION_KEYS } from "../constants";
 import { PlatformIcon } from "./Icons";
@@ -10,9 +10,24 @@ import { timeAgo } from "../utils";
 import { BatchImportModal } from "./BatchImportModal";
 import { CommunityDbModal } from "./CommunityDbModal";
 import { ProgressiveImage } from "./ProgressiveImage";
-import { CompletionRatingBadge, hasCompletionRating, useCommunityRatings } from "./CompletionRating";
+import { useCommunityDbIndex } from "./UseCommunityDbIndex";
 
 type PlatformFilter = "ALL" | "STEAM" | "RA" | "XBOX" | "PSN";
+type DbFilter = "ALL" | "HAS_DB" | "OUTDATED";
+
+interface DbDetail {
+  name: string;
+  dbCount: number | null;
+  apiCount: number;
+  outdated: boolean;
+}
+
+interface DbInfo {
+  hasDb: boolean;
+  outdated: boolean;
+  missing: number;
+  details: DbDetail[];
+}
 
 interface LibraryDashboardProps {
   gameHistory: Record<string, GameHistory>;
@@ -34,7 +49,6 @@ interface LibraryDashboardProps {
   raCreds: { user: string; key: string };
   xboxCreds: { apiKey: string; xuid: string; gamertag: string };
   psnCreds: { accessToken: string; accountId: string };
-  completionRatings?: Record<string, CompletionRating>;
 }
 
 let imgCacheSaveTimer: ReturnType<typeof setTimeout>;
@@ -43,10 +57,11 @@ export function LibraryDashboard({
   gameHistory, gameLinks, runningAppIds, libraryFilter, setLibraryFilter,
   librarySort, setLibrarySort, librarySearch, setLibrarySearch,
   handleSelectTab, onSelectAchievement, handleRemoveGame, setGameHistory, t, language,
-  steamApiKey, raCreds, xboxCreds, psnCreds, completionRatings
+  steamApiKey, raCreds, xboxCreds, psnCreds
 }: LibraryDashboardProps) {
 
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("ALL");
+  const [dbFilter, setDbFilter] = useState<DbFilter>("ALL");
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isDbBrowserOpen, setIsDbBrowserOpen] = useState(false);
 
@@ -54,16 +69,7 @@ export function LibraryDashboard({
   const [screenshots, setScreenshots] = useState<any[]>([]);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
-  const libraryAppIds = useMemo(() => Object.keys(gameHistory), [gameHistory]);
-  const communityRatings = useCommunityRatings(libraryAppIds);
-
-  const ratingFor = (appIds: string[]): CompletionRating | undefined => {
-    for (const id of appIds) {
-      const r = completionRatings?.[id] ?? communityRatings[id];
-      if (hasCompletionRating(r)) return r;
-    }
-    return undefined;
-  };
+  const { dbIds, dbCounts, loading: dbIndexLoading } = useCommunityDbIndex(gameHistory);
 
   useEffect(() => {
     invoke("get_screenshots")
@@ -73,7 +79,7 @@ export function LibraryDashboard({
 
   useEffect(() => {
     setVisibleCount(40);
-  }, [libraryFilter, platformFilter, librarySearch, librarySort]);
+  }, [libraryFilter, platformFilter, dbFilter, librarySearch, librarySort]);
 
 
   const observer = useRef<IntersectionObserver | null>(null);
@@ -88,6 +94,18 @@ export function LibraryDashboard({
 
     if (node) observer.current.observe(node);
   }, []);
+
+  const getDbInfo = (linkedGames: GameHistory[]): DbInfo => {
+    const details: DbDetail[] = linkedGames
+      .filter(g => dbIds.has(g.appId))
+      .map(g => {
+        const dbCount = typeof dbCounts[g.appId] === "number" ? dbCounts[g.appId] : null;
+        const outdated = dbCount !== null && g.totalAch > 0 && dbCount < g.totalAch;
+        return { name: g.customName || g.name, dbCount, apiCount: g.totalAch, outdated };
+      });
+    const missing = details.reduce((sum, d) => sum + (d.outdated ? d.apiCount - (d.dbCount || 0) : 0), 0);
+    return { hasDb: details.length > 0, outdated: details.some(d => d.outdated), missing, details };
+  };
 
   const groupedGames: any[] = [];
   const processedLinkIds = new Set<string>();
@@ -126,7 +144,8 @@ export function LibraryDashboard({
         pinned,
         completionStatus: linkedGames[0].completionStatus,
         rarestUnlocked,
-        linkedGames
+        linkedGames,
+        db: getDbInfo(linkedGames)
       });
     } else {
       groupedGames.push({
@@ -141,10 +160,14 @@ export function LibraryDashboard({
         pinned: g.pinned,
         completionStatus: g.completionStatus,
         rarestUnlocked: g.rarestUnlocked,
-        linkedGames: [g]
+        linkedGames: [g],
+        db: getDbInfo([g])
       });
     }
   }
+
+  const hasDbCount = groupedGames.filter(g => g.db.hasDb).length;
+  const outdatedDbCount = groupedGames.filter(g => g.db.outdated).length;
 
   const togglePin = (e: React.MouseEvent, appId: string) => {
     e.stopPropagation();
@@ -167,6 +190,8 @@ export function LibraryDashboard({
   let games = groupedGames.filter(g => {
     if (libraryFilter !== "ALL" && g.completionStatus !== libraryFilter) return false;
     if (platformFilter !== "ALL" && !g.allPlatforms.includes(platformFilter)) return false;
+    if (dbFilter === "HAS_DB" && !g.db.hasDb) return false;
+    if (dbFilter === "OUTDATED" && !g.db.outdated) return false;
     if (librarySearch.trim()) return g.name.toLowerCase().includes(librarySearch.trim().toLowerCase());
     return true;
   });
@@ -174,6 +199,7 @@ export function LibraryDashboard({
   games.sort((a, b) => {
     if (a.pinned && !b.pinned) return -1;
     if (!a.pinned && b.pinned) return 1;
+    if (dbFilter === "OUTDATED" && a.db.missing !== b.db.missing) return b.db.missing - a.db.missing;
     if (librarySort === "LAST_PLAYED")    return b.lastPlayed - a.lastPlayed;
     if (librarySort === "NAME_AZ")        return a.name.localeCompare(b.name);
     if (librarySort === "COMPLETION_DESC") return ((b.unlockedAch / (b.totalAch || 1)) - (a.unlockedAch / (a.totalAch || 1)));
@@ -270,6 +296,22 @@ export function LibraryDashboard({
               </button>
             );
           })}
+
+          <div style={{ width: "1px", height: "18px", background: "var(--border-color)", margin: "0 2px" }} />
+
+          <button onClick={() => setDbFilter(dbFilter === "HAS_DB" ? "ALL" : "HAS_DB")}
+            className={`library-filter-chip library-db-chip${dbFilter === "HAS_DB" ? " active" : ""}`}
+            title={t("lib.has_db_tooltip", { defaultValue: "Only show games that have a community database" })}>
+            {t("lib.has_db", { defaultValue: "Has Community DB" })}
+            <span className="library-db-chip-count">{dbIndexLoading && hasDbCount === 0 ? "…" : hasDbCount}</span>
+          </button>
+          <button onClick={() => setDbFilter(dbFilter === "OUTDATED" ? "ALL" : "OUTDATED")}
+            className={`library-filter-chip library-db-chip library-db-chip--outdated${dbFilter === "OUTDATED" ? " active" : ""}`}
+            title={t("lib.outdated_db_tooltip", { defaultValue: "Community databases with fewer achievements than the platform currently reports" })}>
+            {t("lib.outdated_db", { defaultValue: "Outdated DB" })}
+            <span className="library-db-chip-count">{dbIndexLoading ? "…" : outdatedDbCount}</span>
+          </button>
+
           <select value={librarySort} onChange={e => setLibrarySort(e.target.value as LibrarySortOrder)}
             className="control-select" style={{ padding: "4px 8px", fontSize: "0.8rem", height: "28px" }}>
             <option value="LAST_PLAYED">{t("lib.last_played")}</option>
@@ -302,8 +344,6 @@ export function LibraryDashboard({
           {visibleGames.map(game => {
             const percent = game.totalAch > 0 ? Math.round((game.unlockedAch / game.totalAch) * 100) : 0;
             const isRunning = game.linkedGames.some((sub: any) => runningAppIds.includes(sub.appId));
-            const cardRating = ratingFor(game.linkedGames.map((sub: any) => sub.appId));
-            const cardSets: GameHistorySteamSet[] | undefined = !game.isGroup && game.linkedGames[0]?.steamSets?.length > 1 ? game.linkedGames[0].steamSets : undefined;
 
             const barColor = game.totalAch === 0 ? "var(--border-color)"
               : percent >= 100 ? "#a78bfa"
@@ -311,6 +351,14 @@ export function LibraryDashboard({
               : percent >= 30  ? "var(--accent-yellow)"
               : "var(--accent-red)";
             const pctColor = game.totalAch === 0 ? "var(--text-muted)" : barColor;
+
+            const db: DbInfo = game.db;
+            const firstOutdated = db.details.find(d => d.outdated);
+            const dbTitle = db.details
+              .map(d => d.dbCount === null
+                ? `${d.name}: ${t("lib.db_checking", { defaultValue: "checking…" })}`
+                : `${d.name}: ${t("lib.db_counts", { defaultValue: "DB {db} / API {api}", db: d.dbCount, api: d.apiCount })}`)
+              .join("\n");
 
             return (
               <div key={game.appId} className={`achievement-card library-card${game.pinned ? " library-card--pinned" : ""}${percent >= 100 && game.totalAch > 0 ? " library-card--100" : ""}`}
@@ -395,10 +443,12 @@ export function LibraryDashboard({
                       <span className="live-dot" style={{ position: "relative" }}></span> Live
                     </span>
                   )}
-                  {cardRating && (
-                    <div className="library-card-banner-rating">
-                      <CompletionRatingBadge rating={cardRating} t={t} overlay />
-                    </div>
+                  {db.hasDb && (
+                    <span className={`library-card-banner-db${db.outdated ? " library-card-banner-db--outdated" : ""}`} title={dbTitle}>
+                      {firstOutdated
+                        ? `${t("lib.db_badge_outdated", { defaultValue: "DB outdated" })} ${firstOutdated.dbCount}/${firstOutdated.apiCount}`
+                        : t("lib.db_badge", { defaultValue: "DB" })}
+                    </span>
                   )}
                 </div>
 
@@ -414,24 +464,9 @@ export function LibraryDashboard({
                     </span>
                   </div>
 
-                  {cardSets ? (
-                    <div className="library-set-bar">
-                      {cardSets.map((set: GameHistorySteamSet) => (
-                        <span
-                          key={set.id}
-                          className="library-set-seg"
-                          style={{ flexGrow: set.total, "--set-color": set.color } as React.CSSProperties}
-                          title={`${set.name}: ${set.unlocked}/${set.total}`}
-                        >
-                          <span className="library-set-seg-fill" style={{ width: `${set.total > 0 ? Math.round((set.unlocked / set.total) * 100) : 0}%` }} />
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="progress-bar-track" style={{ height: "4px", marginBottom: "10px" }}>
-                      <div style={{ height: "100%", width: `${percent}%`, background: barColor, borderRadius: "10px", transition: "width 0.6s cubic-bezier(0.4,0,0.2,1)" }} />
-                    </div>
-                  )}
+                  <div className="progress-bar-track" style={{ height: "4px", marginBottom: "10px" }}>
+                    <div style={{ height: "100%", width: `${percent}%`, background: barColor, borderRadius: "10px", transition: "width 0.6s cubic-bezier(0.4,0,0.2,1)" }} />
+                  </div>
 
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "10px" }}>
                     <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
