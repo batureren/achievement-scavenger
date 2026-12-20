@@ -5861,8 +5861,8 @@ video.cl-item-img {
 
 .library-card-banner-db {
   position: absolute;
-  bottom: 6px;
-  right: 8px;
+  top: 6px;
+  right: 34px;
   font-size: 0.68rem;
   font-weight: 700;
   color: var(--accent-green);

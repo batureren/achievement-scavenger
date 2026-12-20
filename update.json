@@ -1,15 +1,15 @@
 {
-  "version": "0.2.7",
+  "version": "0.2.8",
   "notes": "Check related version on releases",
   "pub_date": "2026-07-15T12:00:00Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSenJPT2d0SnMyc290YlMxdHV2K3ZNNFN3QVhXZTZOLzlPZHduR0JRRERMRmNaS3hmUE8yWk9pNFVMRldVZCtWR3M2REFOWFBDWE5lelprdVk3S0pNTVNvNUthQ3NOQkFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1NzA0MDE2CWZpbGU6QWNoaWV2ZW1lbnRTY2F2ZW5nZXJfMC4yLjdfeDY0LXNldHVwLmV4ZQp3bWkwTXNTeEJEcWdLVHdzNVlYeUloeGlUaThPQTIzc0wxR0w4bHZOd1oxU3daZ2U5M1pkK1liaitBUEV4eUlPdGhlaVZpYk1BaVZZUUtRMFhzYlNDZz09Cg==",
-      "url": "https://github.com/batureren/achievement-scavenger/releases/download/v.0.2.7/AchievementScavenger_0.2.7_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSenJPT2d0SnMyc2xxRmsyeW9vU1JOZDROVUN1dVFYaUFTb2lILzZuSkZYUjRiQ24xMUhQeFV2cVhYbEpNU3BHT0lmV2Q3amtnZDBKMW8rNlNsNGt6ZGFHMWNjc1kzZWc4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Nzc0MDA0CWZpbGU6QWNoaWV2ZW1lbnRTY2F2ZW5nZXJfMC4yLjhfeDY0LXNldHVwLmV4ZQo4NzMyWHZtVEF6NWZHUldYKzNKeW5wUnBoME42TlgzZEZkUlVpYUFkRU9YSzJkQTJ1S3RvTzdsam8zeXl3d3NCUGRKZ2FBdTVGbVJNdCt1dmFBS0JEZz09Cg==",
+      "url": "https://github.com/batureren/achievement-scavenger/releases/download/v.0.2.8/AchievementScavenger_0.2.8_x64-setup.exe"
     },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSenJPT2d0SnMyc3AwQVhDNk40Zm1aVGRRTjM5MEJrWjlraHVXRmw1NDlicTRjTnR0WWRVSmIwVlRlUUZ1d255SnJMdVZFOC95amJETkZKUHpXSWlQWUkrZmlXb3o2ZGdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1NzA2MzMzCWZpbGU6QWNoaWV2ZW1lbnRTY2F2ZW5nZXJfMC4yLjdfYW1kNjQuQXBwSW1hZ2UKRW5VQVRmYmtqTDh3S3VmaE9QSUQyc0dDck5Makw4R0ZQQXhLQ3JUL2RDeWozaE9nVTN6SXpDSUwvcmlsVUc0eFU2L0k5d3o2R0tNeTRKejFqUnYvRGc9PQo=",
-      "url": "https://github.com/batureren/achievement-scavenger/releases/download/v.0.2.7/AchievementScavenger_0.2.7_amd64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSenJPT2d0SnMyc20yakFwNk5OeVpJL1VMZEg4MGxKelV3Sm5QUE92OEZpQy94Z2dKRElHczQyZHM4VnllYWJ0MGpYbWIwdG5xQTF4cWQzSXBZWWxtSXVqdzE3ejVxMUFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Nzc1Njg0CWZpbGU6QWNoaWV2ZW1lbnRTY2F2ZW5nZXJfMC4yLjhfYW1kNjQuQXBwSW1hZ2UKQ2lmcXdBeDhEWjlYNDUzc1d1Tytock9TNXBTTXBGdHJGaG1wV0VJK3RhN3Z5L1JjcW85NXo2V2JDdVZrbmMrU1llNkZ2c25sV3FIZ2cxdEJjMFVKQXc9PQo=",
+      "url": "https://github.com/batureren/achievement-scavenger/releases/download/v.0.2.8/AchievementScavenger_0.2.8_amd64.AppImage"
     }
   }
 }

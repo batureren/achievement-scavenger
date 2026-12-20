@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { invoke, convertFileSrc } from "@tauri-apps/api/core";
 import toast from "react-hot-toast";
 import {
-  GameHistory, LibraryFilter, LibrarySortOrder, CompletionStatus, GameLink
+  GameHistory, LibraryFilter, LibrarySortOrder, CompletionStatus, GameLink, CompletionRating, GameHistorySteamSet
 } from "../types";
 import { COMPLETION_CONFIG, COMPLETION_KEYS } from "../constants";
 import { PlatformIcon } from "./Icons";
@@ -10,6 +10,7 @@ import { timeAgo } from "../utils";
 import { BatchImportModal } from "./BatchImportModal";
 import { CommunityDbModal } from "./CommunityDbModal";
 import { ProgressiveImage } from "./ProgressiveImage";
+import { CompletionRatingBadge, hasCompletionRating, useCommunityRatings } from "./CompletionRating";
 import { useCommunityDbIndex } from "./UseCommunityDbIndex";
 
 type PlatformFilter = "ALL" | "STEAM" | "RA" | "XBOX" | "PSN";
@@ -49,6 +50,7 @@ interface LibraryDashboardProps {
   raCreds: { user: string; key: string };
   xboxCreds: { apiKey: string; xuid: string; gamertag: string };
   psnCreds: { accessToken: string; accountId: string };
+  completionRatings?: Record<string, CompletionRating>;
 }
 
 let imgCacheSaveTimer: ReturnType<typeof setTimeout>;
@@ -57,7 +59,7 @@ export function LibraryDashboard({
   gameHistory, gameLinks, runningAppIds, libraryFilter, setLibraryFilter,
   librarySort, setLibrarySort, librarySearch, setLibrarySearch,
   handleSelectTab, onSelectAchievement, handleRemoveGame, setGameHistory, t, language,
-  steamApiKey, raCreds, xboxCreds, psnCreds
+  steamApiKey, raCreds, xboxCreds, psnCreds, completionRatings
 }: LibraryDashboardProps) {
 
   const [platformFilter, setPlatformFilter] = useState<PlatformFilter>("ALL");
@@ -69,7 +71,17 @@ export function LibraryDashboard({
   const [screenshots, setScreenshots] = useState<any[]>([]);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
+  const libraryAppIds = useMemo(() => Object.keys(gameHistory), [gameHistory]);
+  const communityRatings = useCommunityRatings(libraryAppIds);
   const { dbIds, dbCounts, loading: dbIndexLoading } = useCommunityDbIndex(gameHistory);
+
+  const ratingFor = (appIds: string[]): CompletionRating | undefined => {
+    for (const id of appIds) {
+      const r = completionRatings?.[id] ?? communityRatings[id];
+      if (hasCompletionRating(r)) return r;
+    }
+    return undefined;
+  };
 
   useEffect(() => {
     invoke("get_screenshots")
@@ -344,6 +356,8 @@ export function LibraryDashboard({
           {visibleGames.map(game => {
             const percent = game.totalAch > 0 ? Math.round((game.unlockedAch / game.totalAch) * 100) : 0;
             const isRunning = game.linkedGames.some((sub: any) => runningAppIds.includes(sub.appId));
+            const cardRating = ratingFor(game.linkedGames.map((sub: any) => sub.appId));
+            const cardSets: GameHistorySteamSet[] | undefined = !game.isGroup && game.linkedGames[0]?.steamSets?.length > 1 ? game.linkedGames[0].steamSets : undefined;
 
             const barColor = game.totalAch === 0 ? "var(--border-color)"
               : percent >= 100 ? "#a78bfa"
@@ -450,6 +464,11 @@ export function LibraryDashboard({
                         : t("lib.db_badge", { defaultValue: "DB" })}
                     </span>
                   )}
+                  {cardRating && (
+                    <div className="library-card-banner-rating">
+                      <CompletionRatingBadge rating={cardRating} t={t} overlay />
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ padding: "12px 12px 10px" }}>
@@ -464,9 +483,24 @@ export function LibraryDashboard({
                     </span>
                   </div>
 
-                  <div className="progress-bar-track" style={{ height: "4px", marginBottom: "10px" }}>
-                    <div style={{ height: "100%", width: `${percent}%`, background: barColor, borderRadius: "10px", transition: "width 0.6s cubic-bezier(0.4,0,0.2,1)" }} />
-                  </div>
+                  {cardSets ? (
+                    <div className="library-set-bar">
+                      {cardSets.map((set: GameHistorySteamSet) => (
+                        <span
+                          key={set.id}
+                          className="library-set-seg"
+                          style={{ flexGrow: set.total, "--set-color": set.color } as React.CSSProperties}
+                          title={`${set.name}: ${set.unlocked}/${set.total}`}
+                        >
+                          <span className="library-set-seg-fill" style={{ width: `${set.total > 0 ? Math.round((set.unlocked / set.total) * 100) : 0}%` }} />
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="progress-bar-track" style={{ height: "4px", marginBottom: "10px" }}>
+                      <div style={{ height: "100%", width: `${percent}%`, background: barColor, borderRadius: "10px", transition: "width 0.6s cubic-bezier(0.4,0,0.2,1)" }} />
+                    </div>
+                  )}
 
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "10px" }}>
                     <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
